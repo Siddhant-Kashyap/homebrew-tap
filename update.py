@@ -73,8 +73,7 @@ cask "codelens" do
   desc "Fast, read-first code viewer for reviewing what AI agents change"
   homepage "https://github.com/{REPO}"
 
-  depends_on macos: ">= :big_sur"
-  conflicts_with formula: "siddhant-kashyap/tap/codelens"
+  depends_on macos: :big_sur
 
   app "codelens.app"
   binary "#{{appdir}}/codelens.app/Contents/MacOS/codelens"

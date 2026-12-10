@@ -12,7 +12,7 @@ tag = release["tag_name"]
 version = tag.lstrip("v")
 sums_url = next(a["browser_download_url"] for a in release["assets"] if a["name"] == "SHA256SUMS.txt")
 sums = {}
-for line in urllib.request.urlopen(sums_url).read().decode().splitlines():
+for line in urllib.request.urlopen(sums_url, timeout=60).read().decode().splitlines():
     digest, name = line.split()
     sums[name.lstrip("*")] = digest
 

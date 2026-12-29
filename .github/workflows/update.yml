@@ -1,6 +1,6 @@
 name: Update formula
 
-# Picks up new codelens releases. Runs every hour and on demand.
+# Picks up new codelens and sendfast releases. Runs every hour and on demand.
 on:
   schedule:
     - cron: "17 * * * *"
@@ -22,6 +22,28 @@ jobs:
         run: |
           git add -A
           # --cached also sees brand-new files (plain `git diff` ignores them).
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$VERSION"
+          git push
+
+  # After the first job, so their pushes don't collide, but even if it failed.
+  sendfast:
+    needs: update
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main # includes what the first job just pushed
+      - name: Regenerate formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "VERSION=$(python3 update_sendfast.py)" >> "$GITHUB_ENV"
+      - name: Commit if changed
+        run: |
+          git add Formula/sendfast.rb
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
